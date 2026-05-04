@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1f0f">
+<title>Where's the Play?</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0f1f0f;
+    --surface:   #162416;
+    --surface2:  #1d301d;
+    --surface3:  #243824;
+    --green:     #4caf6e;
+    --green-dim: #2d6644;
+    --yellow:    #f5c842;
+    --purple:    #9b6dff;
+    --blue:      #4da6e8;
+    --red:       #e05555;
+    --teal:      #2ecc8f;
+    --text:      #eee8d8;
+    --text2:     #8fac8f;
+    --text3:     #5a7a5a;
+    --border:    rgba(76,175,110,0.18);
+    --border2:   rgba(76,175,110,0.32);
+    --radius:    12px;
+    --radius-lg: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+    padding: 12px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .logo-icon { font-size: 22px; line-height: 1; }
+  .logo-text {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .score-pill {
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .score-pill span { color: var(--green); }
+
+  /* ── Progress bar ── */
+  .prog-bar-wrap {
+    height: 3px;
+    background: var(--surface3);
+    flex-shrink: 0;
+  }
+  .prog-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+
+  /* ── Scrollable body ── */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 30px;
+  }
+
+  /* ── Position filter ── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .filter-scroll {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .fbtn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .fbtn:active { opacity: 0.75; }
+  .fbtn.on {
+    background: var(--green);
+    color: #0a160a;
+    border-color: var(--green);
+    font-weight: 700;
+  }
+
+  /* ── Nav dots ── */
+  .nav-dots {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface3);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .dot.active { background: var(--blue); transform: scale(1.3); }
+  .dot.ok     { background: var(--teal); }
+  .dot.bad    { background: var(--red); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .scenario-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 12px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .tag-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ── Field SVG ── */
+  .field-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .field-wrap svg {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    display: block;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .ldot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Question ── */
+  .q-text {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+  .q-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+  .q-hint strong { color: var(--yellow); }
+
+  /* ── Choices ── */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 12px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border2);
+    background: var(--surface2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    min-height: 50px;
+    transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-btn:active:not(.locked) { transform: scale(0.97); }
+  .choice-btn.selected {
+    border-color: var(--blue);
+    background: rgba(77,166,232,0.12);
+    color: #a8d8f8;
+  }
+  .choice-btn.reveal-correct {
+    border-color: var(--teal);
+    background: rgba(46,204,143,0.12);
+    color: #7fe8c0;
+  }
+  .choice-btn.reveal-wrong {
+    border-color: var(--red);
+    background: rgba(224,85,85,0.10);
+    color: #f5aaaa;
+  }
+  .chk {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .choice-btn.selected .chk   { background: var(--blue);  border-color: var(--blue); }
+  .choice-btn.reveal-correct .chk { background: var(--teal); border-color: var(--teal); }
+  .choice-btn.reveal-wrong .chk   { background: var(--red);  border-color: var(--red); }
+
+  /* ── Feedback ── */
+  .feedback {
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 11px 13px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .feedback.correct {
+    background: rgba(46,204,143,0.10);
+    border-color: var(--teal);
+    color: #9ff0cc;
+  }
+  .feedback.wrong {
+    background: rgba(224,85,85,0.10);
+    border-color: var(--red);
+    color: #f5aaaa;
+  }
+  .feedback strong { font-weight: 700; font-size: 14px; }
+
+  /* ── Actions ── */
+  .action-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border2);
+    background: var(--surface3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text);
+    min-height: 50px;
+    transition: background 0.12s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #081208;
+  }
+  .btn-check:hover { background: #5dc880; }
+  .btn-next {
+    background: var(--surface3);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .btn-next:hover { background: rgba(77,166,232,0.15); }
+
+  /* ── Finish screen ── */
+  .finish {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .finish-emoji { font-size: 52px; margin-bottom: 12px; }
+  .finish-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .finish-score {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .finish-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+  .btn-restart {
+    display: inline-block;
+    padding: 13px 30px;
+    border-radius: var(--radius);
+    background: var(--green);
+    color: #081208;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">🥎</span>
+    <span class="logo-text">Where's the Play?</span>
+  </div>
+  <div class="score-pill" id="score-pill">Score: <span id="sc">0 / 0</span></div>
+</header>
+
+<div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+
+<div class="scroll-body">
+
+  <div class="section-label">Play as which fielder?</div>
+  <div class="filter-scroll" id="filter-scroll"></div>
+
+  <div class="nav-dots" id="nav-dots"></div>
+
+  <div class="card" id="quiz-card">
+    <div class="scenario-tag" id="stag"><span class="tag-dot"></span><span id="stag-text"></span></div>
+    <div class="legend">
+      <div class="legend-item"><div class="ldot" style="background:#9b6dff"></div>Runner on base</div>
+      <div class="legend-item"><div class="ldot" style="background:#f5c842;border:1px solid #b45309"></div>Ball in play</div>
+    </div>
+    <div class="field-wrap">
+      <svg id="fsvg" viewBox="0 0 224 214" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="q-text">Where can you throw for a force out?</div>
+    <div class="q-hint" id="qhint"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" style="display:none"></div>
+    <div class="action-row">
+      <button class="btn btn-check" id="check-btn" onclick="checkAnswer()">Check Answer</button>
+      <button class="btn btn-next"  id="next-btn"  onclick="nextQ()"      style="display:none">Next →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const POS = {
+  pitcher:   {x:112,y:108,label:'Pitcher'},
+  catcher:   {x:112,y:174,label:'Catcher'},
+  first:     {x:162,y:124,label:'1st Baseman'},
+  second:    {x:112,y:72, label:'2nd Baseman'},
+  shortstop: {x:74, y:84, label:'Shortstop'},
+  third:     {x:62, y:124,label:'3rd Baseman'},
+  left:      {x:36, y:46, label:'Left Fielder'},
+  center:    {x:112,y:20, label:'Center Fielder'},
+  right:     {x:186,y:46, label:'Right Fielder'}
+};
+const FILTERS = [
+  {key:'all',       label:'All'},
+  {key:'pitcher',   label:'Pitcher'},
+  {key:'catcher',   label:'Catcher'},
+  {key:'first',     label:'1st Base'},
+  {key:'second',    label:'2nd Base'},
+  {key:'shortstop', label:'Shortstop'},
+  {key:'third',     label:'3rd Base'},
+  {key:'left',      label:'Left Field'},
+  {key:'center',    label:'Center Field'},
+  {key:'right',     label:'Right Field'}
+];
+const BASE = {
+  home:   {x:112,y:180},
+  first:  {x:164,y:128},
+  second: {x:112,y:76},
+  third:  {x:60, y:128}
+};
+const BASE_LABEL = {home:'Home plate',first:'1st base',second:'2nd base',third:'3rd base'};
+const ALL_CHOICES = ['Home plate','1st base','2nd base','3rd base'];
+const RUNNER_SETS = [
+  {id:'1b',   label:'Runner on 1st',         bases:[1]},
+  {id:'2b',   label:'Runner on 2nd',         bases:[2]},
+  {id:'3b',   label:'Runner on 3rd',         bases:[3]},
+  {id:'1b2b', label:'Runners on 1st & 2nd',  bases:[1,2]},
+  {id:'1b3b', label:'Runners on 1st & 3rd',  bases:[1,3]},
+  {id:'2b3b', label:'Runners on 2nd & 3rd',  bases:[2,3]}
+];
+
+function getForceOuts(bases) {
+  const b=new Set(bases), f=new Set();
+  f.add('first');
+  if(b.has(1)) f.add('second');
+  if(b.has(1)&&b.has(2)) f.add('third');
+  if(b.has(1)&&b.has(2)&&b.has(3)) f.add('home');
+  return f;
+}
+function getLeadForce(forced) {
+  if(forced.has('home'))   return 'home';
+  if(forced.has('third'))  return 'third';
+  if(forced.has('second')) return 'second';
+  return 'first';
+}
+function getExplanation(forced, lead) {
+  const list=[...forced].map(k=>BASE_LABEL[k]).join(', ');
+  const leadLabel=BASE_LABEL[lead];
+  if(forced.size===1) return '1st base is the only force — the batter must run there. Throw to 1st!';
+  return 'Force outs possible at: '+list+'. Best play = lead runner at <strong>'+leadLabel+'</strong>.';
+}
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function buildScenarios() {
+  const all=[];
+  for(const rs of RUNNER_SETS){
+    for(const [pk] of Object.entries(POS)){
+      const forced=getForceOuts(rs.bases);
+      const lead=getLeadForce(forced);
+      all.push({
+        rid:rs.id, rLabel:rs.label, bases:rs.bases,
+        ballPos:pk, ballLabel:POS[pk].label,
+        correct:new Set([...forced].map(k=>BASE_LABEL[k])),
+        lead:BASE_LABEL[lead],
+        explanation:getExplanation(forced,lead)
+      });
+    }
+  }
+  return shuffle(all);
+}
+
+const allScenarios=buildScenarios();
+let filtered=[...allScenarios];
+let cur=0, selected=new Set(), answered=[], correct=0, attempts=0;
+
+/* ── Filter buttons ── */
+function buildFilters() {
+  const wrap=document.getElementById('filter-scroll');
+  FILTERS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='fbtn'+(f.key==='all'?' on':'');
+    b.textContent=f.label;
+    b.id='fb-'+f.key;
+    b.onclick=()=>setFilter(f.key);
+    wrap.appendChild(b);
+  });
+}
+function setFilter(f) {
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('fb-'+f).classList.add('on');
+  filtered=f==='all'?[...allScenarios]:allScenarios.filter(s=>s.ballPos===f);
+  cur=0; selected=new Set(); answered=[]; correct=0; attempts=0;
+  renderDots(); renderQ(); updScore();
+}
+
+/* ── Field drawing ── */
+function drawField(bases, ballKey) {
+  const svg=document.getElementById('fsvg');
+  let h='';
+  const B=BASE;
+
+  // grass background
+  h+=`<rect width="224" height="214" fill="#2d5a27" rx="6"/>`;
+  // infield dirt
+  h+=`<polygon points="${B.home.x},${B.home.y} ${B.first.x},${B.first.y} ${B.second.x},${B.second.y} ${B.third.x},${B.third.y}" fill="#b8864e"/>`;
+  // foul lines
+  h+=`<line x1="${B.home.x}" y1="${B.home.y}" x2="${B.first.x}" y2="${B.first.y}" stroke="white" stroke-width="1.2" opacity="0.45"/>`;
+  h+=`<line x1="${B.home.x}" y1="${B.home.y}" x2="${B.third.x}" y2="${B.third.y}" stroke="white" stroke-width="1.2" opacity="0.45"/>`;
+  // pitcher's circle
+  h+=`<circle cx="${POS.pitcher.x}" cy="${POS.pitcher.y}" r="16" fill="#c2955a" opacity="0.5"/>`;
+  // bases
+  [B.first,B.second,B.third].forEach(b=>{
+    h+=`<rect x="${b.x-6}" y="${b.y-6}" width="12" height="12" fill="white" rx="1.5" transform="rotate(45,${b.x},${b.y})"/>`;
+  });
+  // home plate
+  h+=`<polygon points="${B.home.x-6},${B.home.y-1} ${B.home.x},${B.home.y-8} ${B.home.x+6},${B.home.y-1} ${B.home.x+6},${B.home.y+6} ${B.home.x-6},${B.home.y+6}" fill="white"/>`;
+
+  // base labels
+  h+=`<text x="${B.first.x+9}" y="${B.first.y+14}" font-size="7" fill="white" opacity="0.55" font-family="sans-serif">1B</text>`;
+  h+=`<text x="${B.second.x+7}" y="${B.second.y-5}" font-size="7" fill="white" opacity="0.55" font-family="sans-serif">2B</text>`;
+  h+=`<text x="${B.third.x-17}" y="${B.third.y+14}" font-size="7" fill="white" opacity="0.55" font-family="sans-serif">3B</text>`;
+  h+=`<text x="${B.home.x-7}" y="${B.home.y+18}" font-size="7" fill="white" opacity="0.55" font-family="sans-serif">HOME</text>`;
+
+  // fielders (small dots)
+  for(const[pk,pv] of Object.entries(POS)){
+    if(pk!==ballKey){
+      h+=`<circle cx="${pv.x}" cy="${pv.y}" r="5" fill="#6b2e12" opacity="0.8"/>`;
+      h+=`<circle cx="${pv.x}" cy="${pv.y}" r="5" fill="none" stroke="#9a4422" stroke-width="0.8" opacity="0.6"/>`;
+    }
+  }
+
+  // runners (purple)
+  const bmap={1:B.first,2:B.second,3:B.third};
+  bases.forEach(n=>{
+    const c=bmap[n];
+    h+=`<circle cx="${c.x}" cy="${c.y}" r="10" fill="#9b6dff" opacity="0.9"/>`;
+    h+=`<circle cx="${c.x}" cy="${c.y}" r="10" fill="none" stroke="#c4a0ff" stroke-width="1.2"/>`;
+  });
+
+  // ball (yellow, bigger, with glow effect)
+  const bp=POS[ballKey];
+  h+=`<circle cx="${bp.x}" cy="${bp.y}" r="12" fill="#f5c842" opacity="0.18"/>`;
+  h+=`<circle cx="${bp.x}" cy="${bp.y}" r="9"  fill="#f5c842" stroke="#c8a020" stroke-width="1.5"/>`;
+
+  // position label for ball holder
+  const lbl=POS[ballKey].label;
+  const lx=bp.x > 140 ? bp.x-4 : bp.x < 80 ? bp.x+4 : bp.x;
+  const anchor=bp.x > 140 ? 'end' : bp.x < 80 ? 'start' : 'middle';
+  const ly=bp.y < 50 ? bp.y+22 : bp.y-14;
+  h+=`<text x="${lx}" y="${ly}" font-size="8" fill="#f5c842" font-weight="bold" text-anchor="${anchor}" font-family="sans-serif" opacity="0.9">${lbl}</text>`;
+
+  svg.innerHTML=h;
+}
+
+/* ── Render question ── */
+function renderQ() {
+  const s=filtered[cur];
+  if(!s) return;
+
+  // progress bar
+  const pct=filtered.length>1?(cur/(filtered.length-1))*100:0;
+  document.getElementById('prog-bar').style.width=pct+'%';
+
+  // scenario tag
+  document.getElementById('stag-text').textContent=s.rLabel+' · You are: '+s.ballLabel;
+
+  // hint
+  document.getElementById('qhint').innerHTML='Best throw: <strong>'+s.lead+'</strong> — check all correct force outs';
+
+  drawField(s.bases, s.ballPos);
+
+  const done=answered[cur]!==undefined;
+  selected=new Set();
+
+  const ch=document.getElementById('choices');
+  ch.innerHTML='';
+  ALL_CHOICES.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn'+(done?' locked':'');
+    const isC=s.correct.has(c);
+    if(done) btn.classList.add(isC?'reveal-correct':'reveal-wrong');
+    const tick=isC&&done
+      ?`<svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      :'';
+    btn.innerHTML=`<span class="chk">${tick}</span><span>${c}</span>`;
+    if(!done) btn.onclick=()=>toggleChoice(c,btn);
+    ch.appendChild(btn);
+  });
+
+  const fb=document.getElementById('feedback');
+  const isLast=cur===filtered.length-1;
+  if(done){
+    fb.style.display='block';
+    fb.className='feedback '+(answered[cur]?'correct':'wrong');
+    fb.innerHTML=`<strong>${answered[cur]?'✅ Correct!':'❌ Not quite.'}</strong> ${s.explanation}`;
+    document.getElementById('check-btn').style.display='none';
+    document.getElementById('next-btn').style.display=isLast?'none':'inline-block';
+    if(isLast && answered[cur]!==undefined) showFinish();
+  } else {
+    fb.style.display='none';
+    document.getElementById('check-btn').style.display='inline-block';
+    document.getElementById('next-btn').style.display='none';
+  }
+}
+
+function toggleChoice(val, btn) {
+  const tick=`<svg width="11" height="11" viewBox="0 0 11 11"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if(selected.has(val)){
+    selected.delete(val);
+    btn.classList.remove('selected');
+    btn.querySelector('.chk').innerHTML='';
+  } else {
+    selected.add(val);
+    btn.classList.add('selected');
+    btn.querySelector('.chk').innerHTML=tick;
+  }
+}
+
+function checkAnswer() {
+  const s=filtered[cur];
+  if(selected.size===0) return;
+  const isCorrect=[...s.correct].every(v=>selected.has(v))&&[...selected].every(v=>s.correct.has(v));
+  answered[cur]=isCorrect;
+  attempts++; if(isCorrect) correct++;
+  updScore(); renderDots(); renderQ();
+}
+
+function nextQ() {
+  if(cur<filtered.length-1){
+    cur++;
+    selected=new Set();
+    renderDots();
+    renderQ();
+    // scroll card into view
+    document.getElementById('quiz-card').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+function renderDots() {
+  const wrap=document.getElementById('nav-dots');
+  wrap.innerHTML='';
+  filtered.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===cur?' active':answered[i]===true?' ok':answered[i]===false?' bad':'');
+    d.onclick=()=>{cur=i;selected=new Set();renderDots();renderQ();};
+    wrap.appendChild(d);
+  });
+}
+
+function updScore() {
+  document.getElementById('sc').textContent=correct+' / '+attempts;
+}
+
+function showFinish() {
+  const pct=attempts>0?Math.round((correct/attempts)*100):0;
+  const emoji=pct>=80?'🏆':pct>=60?'⭐':'💪';
+  const msg=pct>=80?'Great game!':pct>=60?'Nice work!':'Keep practising!';
+  setTimeout(()=>{
+    const card=document.getElementById('quiz-card');
+    card.innerHTML=`
+      <div class="finish">
+        <div class="finish-emoji">${emoji}</div>
+        <div class="finish-title">${msg}</div>
+        <div class="finish-score">${correct} / ${attempts}</div>
+        <div class="finish-sub">${pct}% correct — ${pct>=80?'You know your force outs!':'Keep at it, you\'ll get there!'}</div>
+        <button class="btn-restart" onclick="restartCurrent()">Play Again</button>
+      </div>`;
+  }, 1200);
+}
+
+function restartCurrent() {
+  cur=0; selected=new Set(); answered=[]; correct=0; attempts=0;
+  document.getElementById('quiz-card').innerHTML=`
+    <div class="scenario-tag" id="stag"><span class="tag-dot"></span><span id="stag-text"></span></div>
+    <div class="legend">
+      <div class="legend-item"><div class="ldot" style="background:#9b6dff"></div>Runner on base</div>
+      <div class="legend-item"><div class="ldot" style="background:#f5c842;border:1px solid #b45309"></div>Ball in play</div>
+    </div>
+    <div class="field-wrap"><svg id="fsvg" viewBox="0 0 224 214" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="q-text">Where can you throw for a force out?</div>
+    <div class="q-hint" id="qhint"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" style="display:none"></div>
+    <div class="action-row">
+      <button class="btn btn-check" id="check-btn" onclick="checkAnswer()">Check Answer</button>
+      <button class="btn btn-next"  id="next-btn"  onclick="nextQ()" style="display:none">Next →</button>
+    </div>`;
+  renderDots(); renderQ(); updScore();
+}
+
+// init
+buildFilters();
+renderDots();
+renderQ();
+updScore();
+</script>
+</body>
+</html>
